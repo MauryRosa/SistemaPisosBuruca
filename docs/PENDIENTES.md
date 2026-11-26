@@ -2,20 +2,15 @@
 
 Fecha de corte: 14/11/2026. Este documento resume lo que **todavía no está hecho** aunque el código ya lo tenga. Complementa `docs/COBERTURA-REQUERIMIENTOS.md` y `docs/PUESTA-EN-MARCHA.md`.
 
-## 1. Lo más importante: las migraciones NO están desplegadas en la base de datos alojada
+## 1. Estado de la base de datos alojada (actualizado 26/11/2026)
 
-Las 31 migraciones de `supabase/migrations/` solo se han aplicado en bases **locales de prueba** (Supabase CLI y contenedores). **Ninguna se ha aplicado todavía en el proyecto Supabase de Pisos Buruca**; hasta que se haga, la aplicación alojada no tendrá tablas, RLS, RPC ni el bucket de evidencias.
+Proyecto Supabase **SistemaPisosBuruca** (`vwwtygtkcccbhcsbnvgx`, us-east-1):
 
-Orden y pasos:
-
-1. Confirmar con el dueño de la cuenta cuál es el proyecto Supabase definitivo y quién tiene acceso (no está en la cuenta conectada a esta sesión).
-2. Aplicar **todas** las migraciones en orden cronológico (de `20261013000001` a `20261114161000`), con `supabase link` + `supabase db push` o pegándolas una a una en el SQL Editor. Las dos últimas son nuevas de esta revisión:
-   - `20261114160000_endurecer_permisos_y_apertura_caja.sql`
-   - `20261114161000_aprobar_cambios_no_balanceados.sql`
-3. **No** cargar `supabase/seed.sql` en producción (contiene cuentas demo con contraseña conocida). Crear el primer administrador a mano como indica `docs/PUESTA-EN-MARCHA.md`.
-4. Desplegar la Edge Function `admin-usuarios` con `verify_jwt = true` y los secretos `AUTH_DOMAIN` (y opcionalmente `ALLOWED_ORIGIN`). Se probó la lógica, pero el runtime local de podman no logró arrancar la función, así que **falta probarla de punta a punta**.
-5. Configurar Auth en el panel del proyecto alojado (`config.toml` solo rige el entorno local): registros desactivados, contraseña mínima de 12, `jwt_expiry` 3600, proveedor de correo activo, cambio de correo con confirmación, y que el esquema `private` **no** esté en los esquemas expuestos. Los límites de sesión (timebox e inactividad de 8 h) requieren el plan Pro.
-6. Después de migrar, repetir la verificación manual por rol (administrador, jefe de bodega y vendedora) descrita en el informe de pruebas.
+- Las 31 migraciones están aplicadas y registradas (`supabase migration list --linked`). Las tres iniciales ya existían creadas a mano y se registraron con `migration repair`; las otras 28 se aplicaron con `supabase db push`.
+- Se cargó `supabase/seed.sql` **solo para la defensa**: cuentas `admin`, `bodega` y `vendedora1` (ver `docs/CUENTAS-DEMO.md`), 10 productos, 3 ubicaciones y movimientos de ejemplo. **Antes de uso real:** eliminar esas cuentas y datos, y crear el primer administrador a mano.
+- Edge Function `admin-usuarios` desplegada con el secreto `AUTH_DOMAIN`. Falta probarla de punta a punta desde la pantalla Usuarios.
+- Verificado con sesiones reales: los tres usuarios inician sesión; la bitácora solo la ve el administrador y el stock lo ven los tres roles.
+- Falta en el panel de Auth del proyecto alojado: registros desactivados, contraseña mínima de 12, `jwt_expiry` 3600 y esquema `private` sin exponer (`config.toml` solo rige el entorno local).
 
 ## 2. Infraestructura que aún no existe
 
