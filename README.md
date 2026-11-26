@@ -39,5 +39,15 @@ La matriz de cobertura funcional y no funcional está en [Cobertura de requisito
 | `pnpm lint` | Revisión de estilo de código |
 | `pnpm test` | Pruebas unitarias (Vitest) |
 
+## Rendimiento (Lighthouse)
+Medido sobre el build de producción (`pnpm build && pnpm preview`) en la pantalla de inicio de sesión:
+
+| Perfil | Performance | Accesibilidad | Buenas prácticas | SEO |
+|---|---|---|---|---|
+| Móvil | 100 | 100 | 100 | 100 |
+| Escritorio | 100 | 100 | 100 | 100 |
+
+Optimizaciones: imagen en **WebP** (`public/img/piso-login.webp`, 57 KB) con `width`/`height` y `loading="lazy"`, división de código por pantalla (React Router + `lazy`), fuentes con `preconnect` y `robots.txt`.
+
 ## Seguridad
 El archivo `.env` está en `.gitignore`. El navegador usa la clave **publicable** de Supabase; la clave `service_role` solo se usa como secreto del entorno de Edge Functions y nunca se sube al repositorio.

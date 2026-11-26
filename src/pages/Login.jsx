@@ -43,6 +43,15 @@ export default function Login() {
   return (
     <div className="login">
       <aside className="login__panel" aria-hidden="true">
+        <img
+          className="login__imagen"
+          src="/img/piso-login.webp"
+          alt=""
+          width="540"
+          height="720"
+          loading="lazy"
+          decoding="async"
+        />
         <Logo claro />
         <div>
           <p className="login__lema">Cada caja registrada, cada salida respaldada.</p>
